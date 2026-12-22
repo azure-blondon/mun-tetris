@@ -33,9 +33,7 @@ ptr<Game> load()
 export void game_init()
 {
     ptr<Game> g = malloc_game();
-
     g->init();
-    
 }
 
 export void game_update()

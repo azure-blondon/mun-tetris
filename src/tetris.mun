@@ -123,13 +123,13 @@ extend Position {
 
     void add(Position other)
     {
-	this->x += other.x;
-	this->y += other.y;
+        this->x += other.x;
+        this->y += other.y;
     }
 
     Position plus(Position other)
     {
-	return Position { x: this->x + other.x, y: this->y + other.y };
+        return Position { x: this->x + other.x, y: this->y + other.y };
     }
 }
 
@@ -145,47 +145,45 @@ extend tetromino {
 
     static tetromino from(vec<Position> tiles, Color col)
     {
-	return tetromino {
-	    pos: Position { x:4, y:1 },
-	    tiles: tiles,
-	    col: col
-	};
+        return tetromino {
+            pos: Position { x:4, y:1 },
+            tiles: tiles,
+            col: col
+        };
     }
 
     static tetromino random()
     {
-	i32 choice = random_integer(0, 6);
+        i32 choice = random_integer(0, 6);
 
-    	if (choice == 0) return @LINE;
-    	if (choice == 1) return @TEE;
-    	if (choice == 2) return @L;
-    	if (choice == 3) return @REVERSE_L;
-    	if (choice == 4) return @SQUARE;
-    	if (choice == 5) return @S;
-    	return @Z;
+        if (choice == 0) return @LINE;
+        if (choice == 1) return @TEE;
+        if (choice == 2) return @L;
+        if (choice == 3) return @REVERSE_L;
+        if (choice == 4) return @SQUARE;
+        if (choice == 5) return @S;
+        return @Z;
     }
     
     void rotate_right()
     {
-	for (u32 pos = 0; pos < this->tiles.length; pos++) {
-	    Position tmp = this->tiles.get(pos);
-	    Position current = tmp;
-	    current.x = -tmp.y;
-	    current.y = tmp.x;
-	    
-	    this->tiles.set(pos, current);
-	}
+        for (u32 pos = 0; pos < this->tiles.length; pos++) {
+            Position tmp = this->tiles.get(pos);
+            Position current = tmp;
+            current.x = -tmp.y;
+            current.y = tmp.x;
+            this->tiles.set(pos, current);
+        }
     }
     void rotate_left()
     {
-	for (u32 pos = 0; pos < this->tiles.length; pos++) {
-	    Position tmp = this->tiles.get(pos);
-	    Position current = tmp;
-	    current.x = tmp.y;
-	    current.y = -tmp.x;
-	    
-	    this->tiles.set(pos, current);
-	}
+        for (u32 pos = 0; pos < this->tiles.length; pos++) {
+            Position tmp = this->tiles.get(pos);
+            Position current = tmp;
+            current.x = tmp.y;
+            current.y = -tmp.x;
+            this->tiles.set(pos, current);
+        }
     }
 
 
@@ -193,13 +191,11 @@ extend tetromino {
     {
         for (u32 i = 0; i < this->tiles.length; i++) {
             Position p = this->tiles.get(i).plus(this->pos);
-    
             if (p.x < 0 || p.x >= @GRID_WIDTH ||
                 p.y < 0 || p.y >= @GRID_HEIGHT) {
                 return 0;
             }
         }
-    
         return 1;
     }
 }
@@ -226,34 +222,34 @@ structure Game {
 extend Game {
     static Game new()
     {
-	vec<Cell> board = vec<Cell>.new();
-	
-	for (i32 i = 0; i < @GRID_WIDTH * @GRID_HEIGHT; i++) {
-	    board.push_back(Cell { occupied: 0, col: @BLACK });
-	}
+        vec<Cell> board = vec<Cell>.new();
 
-	return Game {
-	    w: Window.new(400, 400),
-	    cells: board,
-	    moving: tetromino.from(vec<Position>.new(), @AZURE),
-	    game_over: 0
-	};
+        for (i32 i = 0; i < @GRID_WIDTH * @GRID_HEIGHT; i++) {
+            board.push_back(Cell { occupied: 0, col: @BLACK });
+        }
+
+        return Game {
+            w: Window.new(400, 400),
+            cells: board,
+            moving: tetromino.from(vec<Position>.new(), @AZURE),
+            game_over: 0
+        };
     }
 
     u8 touches_board()
     {
         for (u32 i = 0; i < this->moving.tiles.length; i++) {
             Position p = this->moving.tiles.get(i).plus(this->moving.pos);
-    
+
             if (p.y >= 0) {
                 u32 index = board_index(p.x, p.y);
-    
+
                 if (this->cells.get(index).occupied) {
                     return 1;
                 }
             }
         }
-    
+
         return 0;
     }
     
@@ -266,9 +262,9 @@ extend Game {
     {
         for (u32 i = 0; i < this->moving.tiles.length; i++) {
             Position p = this->moving.tiles.get(i).plus(this->moving.pos);
-    
+
             u32 index = board_index(p.x, p.y);
-    
+
             this->cells.set(index, Cell {
                 occupied: 1,
                 col: this->moving.col
@@ -280,12 +276,11 @@ extend Game {
     {
         for (i32 x = 0; x < @GRID_WIDTH; x++) {
             u32 index = board_index(x, y);
-    
+
             if (!this->cells.get(index).occupied) {
                 return 0;
             }
         }
-    
         return 1;
     }
 
@@ -295,14 +290,14 @@ extend Game {
             for (i32 x = 0; x < @GRID_WIDTH; x++) {
                 u32 dst = board_index(x, row);
                 u32 src = board_index(x, row - 1);
-    
+
                 this->cells.set(dst, this->cells.get(src));
             }
         }
-    
+
         for (i32 x = 0; x < @GRID_WIDTH; x++) {
             u32 index = board_index(x, 0);
-    
+
             this->cells.set(index, Cell {
                 occupied: 0,
                 col: @BLACK
@@ -313,7 +308,7 @@ extend Game {
     void clear_lines()
     {
         i32 y = @GRID_HEIGHT - 1;
-    
+
         while (y >= 0) {
             if (this->is_line_full(y)) {
                 this->clear_line(y);
@@ -325,48 +320,46 @@ extend Game {
 
     void init()
     {
-	this->moving = tetromino.random();
+        this->moving = tetromino.random();
     }
 
     void update()
     {
-	if (this->game_over) return;
+        if (this->game_over) return;
 
-	if (is_key_down(@KEY_UP) || was_key_pressed(@KEY_UP)) {
-	    this->moving.rotate_right();
-	    if (!this->valid_position()) this->moving.rotate_left();
+        if (is_key_down(@KEY_UP) || was_key_pressed(@KEY_UP)) {
+            this->moving.rotate_right();
+            if (!this->valid_position()) this->moving.rotate_left();
 
-	} else if (is_key_down(@KEY_DOWN) || was_key_pressed(@KEY_DOWN)) {
-	    this->moving.rotate_left();
-	    if (!this->valid_position()) this->moving.rotate_right();
+        } else if (is_key_down(@KEY_DOWN) || was_key_pressed(@KEY_DOWN)) {
+            this->moving.rotate_left();
+            if (!this->valid_position()) this->moving.rotate_right();
 
-	} else if (is_key_down(@KEY_RIGHT) || was_key_pressed(@KEY_RIGHT)) {
-	    this->moving.pos.add(Position { x: 1, y:0 });
-	    if (!this->valid_position()) this->moving.pos.add(Position { x:-1, y:0 });
+        } else if (is_key_down(@KEY_RIGHT) || was_key_pressed(@KEY_RIGHT)) {
+            this->moving.pos.add(Position { x: 1, y:0 });
+            if (!this->valid_position()) this->moving.pos.add(Position { x:-1, y:0 });
 
-	} else if (is_key_down(@KEY_LEFT) || was_key_pressed(@KEY_LEFT)) {
-	    this->moving.pos.add(Position { x: -1, y:0 });
-	    if (!this->valid_position()) this->moving.pos.add(Position { x:1, y:0 });
+        } else if (is_key_down(@KEY_LEFT) || was_key_pressed(@KEY_LEFT)) {
+            this->moving.pos.add(Position { x: -1, y:0 });
+            if (!this->valid_position()) this->moving.pos.add(Position { x:1, y:0 });
 
-	}
-
-	
+        }
 
 
-	this->moving.pos.add(Position { x: 0, y: 1 });
-	
-	if (!this->valid_position()) {
-	    this->moving.pos.add(Position { x: 0, y: -1 });
-	
-	    this->lock_moving();
-	    this->clear_lines();
-	
-	    if (this->cells.get(board_index(4, 1)).occupied) {
-		this->game_over = 1;
-	    } else {
-		this->moving = tetromino.random();
-	    }
-	}
+        this->moving.pos.add(Position { x: 0, y: 1 });
+
+        if (!this->valid_position()) {
+            this->moving.pos.add(Position { x: 0, y: -1 });
+
+            this->lock_moving();
+            this->clear_lines();
+
+            if (this->cells.get(board_index(4, 1)).occupied) {
+            this->game_over = 1;
+            } else {
+            this->moving = tetromino.random();
+            }
+        }
 
     }
 
@@ -384,7 +377,7 @@ extend Game {
             for (i32 x = 0; x < @GRID_WIDTH; x++) {
                 u32 index = board_index(x, y);
                 Cell cell = this->cells.get(index);
-        
+
                 if (cell.occupied) {
                     this->color_tile(
                         Position { x: x + 5, y: y },
@@ -394,29 +387,28 @@ extend Game {
             }
         }
 
-	this->draw_tetromino(&this->moving);
-    
+        this->draw_tetromino(&this->moving);
 
-	this->w.present();
+        this->w.present();
     }
 
     void draw_tetromino(ptr<tetromino> tetro)
     {
-	for (u32 tile = 0; tile < tetro->tiles.length; tile++) {
-	    Position tile_pos = tetro->pos
-				    .plus(tetro->tiles.get(tile))
-				    .plus(Position { x:5, y:0 });
-	    this->color_tile(tile_pos, tetro->col);
-	}
+        for (u32 tile = 0; tile < tetro->tiles.length; tile++) {
+            Position tile_pos = tetro->pos
+                        .plus(tetro->tiles.get(tile))
+                        .plus(Position { x:5, y:0 });
+            this->color_tile(tile_pos, tetro->col);
+        }
     }
 
     void color_tile(Position pos, Color col)
     {
-	this->w.fill_rect(
-	    pos.x * 20, pos.y * 20,
-	    @CELL_SIZE, @CELL_SIZE,
-	    col
-	);
+        this->w.fill_rect(
+            pos.x * 20, pos.y * 20,
+            @CELL_SIZE, @CELL_SIZE,
+            col
+        );
     }
 }
 

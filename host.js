@@ -145,16 +145,16 @@ const gameHost = {
     },
 
     fill_text(handle, ptr_to_text, x, y, size, r, g, b) {
-	const window = windows.get(handle);
-	if (!window) return;
+        const window = windows.get(handle);
+        if (!window) return;
 
-	const text = readCString(memories.get(0), ptr_to_text);
+        const text = readCString(memories.get(0), ptr_to_text);
 
-	const { context } = window;
+        const { context } = window;
 
-	context.font = `${size}px sans-serif`;
-	context.fillStyle = `rgb(${r}, ${g}, ${b})`;
-	context.fillText(text, x, y);
+        context.font = `${size}px sans-serif`;
+        context.fillStyle = `rgb(${r}, ${g}, ${b})`;
+        context.fillText(text, x, y);
     },
 
     present_window(handle) {
@@ -223,7 +223,7 @@ async function main() {
     const memory = game.memory;
 
     if (!memory) {
-	throw new Error("WASM module must export a memory named \"memory\"");
+    throw new Error("WASM module must export a memory named \"memory\"");
     }
 
     memories.set(0, memory);
