@@ -211,10 +211,10 @@ const gameHost = {
 
 // Start the game
 async function main() {
-    const response = await fetch("./game.wasm");
+    const response = await fetch("./build/out.wasm");
 
     if (!response.ok) {
-        throw new Error(`Could not load game.wasm: ${response.status}`);
+        throw new Error(`Could not load build/out.wasm: ${response.status}`);
     }
 
     const { instance } = await WebAssembly.instantiateStreaming(response, { game_host: gameHost });
