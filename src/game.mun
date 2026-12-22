@@ -1,0 +1,54 @@
+#include "graphics.mun"
+#include "tetris.mun"
+
+
+
+memories {
+    game_mem(1);
+    __static(1);
+}
+
+
+
+ptr<Game> malloc_game()
+{
+    ptr<Game> p = ptr { memory: game_mem, address: 0 };
+    *p = Game.new();
+    return p;
+}
+
+ptr<Game> load()
+{
+    ptr<Game> p = ptr { memory: game_mem, address: 0 };
+    return p;
+}
+
+
+
+
+
+
+
+
+export void game_init()
+{
+    ptr<Game> g = malloc_game();
+
+    g->init();
+    
+}
+
+export void game_update()
+{
+    ptr<Game> g = load();
+    g->update();
+}
+
+export void game_draw()
+{
+    ptr<Game> g = load();
+    g->draw();
+}
+
+
+

@@ -1,0 +1,423 @@
+#include "memory.mun"
+
+
+#macro BLACK      Color { r:  0, g:  0, b:  0 } #end
+#macro RED        Color { r:255, g:  0, b:  0 } #end
+#macro LIME       Color { r:  0, g:255, b:  0 } #end
+#macro BLUE       Color { r:  0, g:  0, b:255 } #end
+#macro SALMON     Color { r:250, g:128, b:114 } #end
+#macro DEEP_PINK  Color { r:255, g: 20, b:147 } #end
+#macro GREEN      Color { r:  0, g:128, b:  0 } #end
+#macro ORANGE     Color { r:255, g:165, b:  0 } #end
+#macro AZURE      Color { r:240, g:255, b:255 } #end
+
+#macro TILE_BACK  Color { r: 20, g: 20, b: 20 } #end
+
+#macro LINE
+{
+    vec<Position> pos = vec<Position>.new();
+
+    pos.push_back(Position { x:0,y:-1 });
+    pos.push_back(Position { x:0,y:0 });
+    pos.push_back(Position { x:0,y:1 });
+    pos.push_back(Position { x:0,y:2 });
+
+    yield tetromino.from(pos, Color { r:240, g:255, b:255 });
+}
+#end
+
+#macro TEE
+{
+    vec<Position> pos = vec<Position>.new();
+
+    pos.push_back(Position { x:0, y:0 });
+    pos.push_back(Position { x:0, y:-1 });
+    pos.push_back(Position { x:0, y:1 });
+    pos.push_back(Position { x:1, y:0 });
+
+    yield tetromino.from(pos, Color { r:250, g:128, b:114 });
+}
+#end
+
+#macro L
+{
+    vec<Position> pos = vec<Position>.new();
+
+    pos.push_back(Position { x:0, y:0 });
+    pos.push_back(Position { x:0, y:1 });
+    pos.push_back(Position { x:0, y:-1 });
+    pos.push_back(Position { x:-1, y:-1 });
+
+    yield tetromino.from(pos, Color { r:255, g:165, b:  0 });
+}
+#end
+
+#macro REVERSE_L
+{
+    vec<Position> pos = vec<Position>.new();
+
+    pos.push_back(Position { x:0, y:0 });
+    pos.push_back(Position { x:0, y:1 });
+    pos.push_back(Position { x:0, y:-1 });
+    pos.push_back(Position { x:1, y:-1 });
+
+    yield tetromino.from(pos, Color { r:  0, g:128, b:  0 });
+}
+#end
+
+#macro SQUARE
+{
+    vec<Position> pos = vec<Position>.new();
+
+    pos.push_back(Position { x:0, y:0 });
+    pos.push_back(Position { x:0, y:1 });
+    pos.push_back(Position { x:1, y:1 });
+    pos.push_back(Position { x:1, y:0 });
+
+    yield tetromino.from(pos, Color { r:  0, g:255, b:  0 });
+}
+#end
+
+#macro S
+{
+    vec<Position> pos = vec<Position>.new();
+
+    pos.push_back(Position { x:0, y:0 });
+    pos.push_back(Position { x:1, y:0 });
+    pos.push_back(Position { x:0, y:1 });
+    pos.push_back(Position { x:-1, y:1 });
+
+    yield tetromino.from(pos, Color { r:255, g: 20, b:147 });
+}
+#end
+
+#macro Z
+{
+    vec<Position> pos = vec<Position>.new();
+
+    pos.push_back(Position { x:0, y:0 });
+    pos.push_back(Position { x:1, y:0 });
+    pos.push_back(Position { x:0, y:-1 });
+    pos.push_back(Position { x:-1, y:-1 });
+
+    yield tetromino.from(pos, Color { r:255, g:  0, b:  0 });
+}
+#end
+
+#macro GRID_WIDTH 10 #end
+#macro GRID_HEIGHT 20 #end
+#macro CELL_SIZE 20 #end
+#macro MARGIN_WIDTH 20 #end
+
+
+structure Position {
+    i32 x;
+    i32 y;
+}
+
+extend Position {
+    u8 equals(Position other)
+    {
+        return this->x == other.x && this->y == other.y;
+    }
+
+    void add(Position other)
+    {
+	this->x += other.x;
+	this->y += other.y;
+    }
+
+    Position plus(Position other)
+    {
+	return Position { x: this->x + other.x, y: this->y + other.y };
+    }
+}
+
+
+
+structure tetromino {
+    Position pos;
+    vec<Position> tiles;
+    Color col;
+}
+
+extend tetromino {
+
+    static tetromino from(vec<Position> tiles, Color col)
+    {
+	return tetromino {
+	    pos: Position { x:4, y:1 },
+	    tiles: tiles,
+	    col: col
+	};
+    }
+
+    static tetromino random()
+    {
+	i32 choice = random_integer(0, 6);
+
+    	if (choice == 0) return @LINE;
+    	if (choice == 1) return @TEE;
+    	if (choice == 2) return @L;
+    	if (choice == 3) return @REVERSE_L;
+    	if (choice == 4) return @SQUARE;
+    	if (choice == 5) return @S;
+    	return @Z;
+    }
+    
+    void rotate_right()
+    {
+	for (u32 pos = 0; pos < this->tiles.length; pos++) {
+	    Position tmp = this->tiles.get(pos);
+	    Position current = tmp;
+	    current.x = -tmp.y;
+	    current.y = tmp.x;
+	    
+	    this->tiles.set(pos, current);
+	}
+    }
+    void rotate_left()
+    {
+	for (u32 pos = 0; pos < this->tiles.length; pos++) {
+	    Position tmp = this->tiles.get(pos);
+	    Position current = tmp;
+	    current.x = tmp.y;
+	    current.y = -tmp.x;
+	    
+	    this->tiles.set(pos, current);
+	}
+    }
+
+
+    u8 fits_in_grid()
+    {
+        for (u32 i = 0; i < this->tiles.length; i++) {
+            Position p = this->tiles.get(i).plus(this->pos);
+    
+            if (p.x < 0 || p.x >= @GRID_WIDTH ||
+                p.y < 0 || p.y >= @GRID_HEIGHT) {
+                return 0;
+            }
+        }
+    
+        return 1;
+    }
+}
+
+
+structure Cell {
+    u8 occupied;
+    Color col;
+}
+
+u32 board_index(i32 x, i32 y)
+{
+    return reinterpret<u32>(y * @GRID_WIDTH + x);
+}
+
+
+structure Game {
+    Window w;
+    vec<Cell> cells;
+    tetromino moving;
+    u8 game_over;
+}
+
+extend Game {
+    static Game new()
+    {
+	vec<Cell> board = vec<Cell>.new();
+	
+	for (i32 i = 0; i < @GRID_WIDTH * @GRID_HEIGHT; i++) {
+	    board.push_back(Cell { occupied: 0, col: @BLACK });
+	}
+
+	return Game {
+	    w: Window.new(400, 400),
+	    cells: board,
+	    moving: tetromino.from(vec<Position>.new(), @AZURE),
+	    game_over: 0
+	};
+    }
+
+    u8 touches_board()
+    {
+        for (u32 i = 0; i < this->moving.tiles.length; i++) {
+            Position p = this->moving.tiles.get(i).plus(this->moving.pos);
+    
+            if (p.y >= 0) {
+                u32 index = board_index(p.x, p.y);
+    
+                if (this->cells.get(index).occupied) {
+                    return 1;
+                }
+            }
+        }
+    
+        return 0;
+    }
+    
+    u8 valid_position()
+    {
+        return this->moving.fits_in_grid() && !this->touches_board();
+    }
+
+    void lock_moving()
+    {
+        for (u32 i = 0; i < this->moving.tiles.length; i++) {
+            Position p = this->moving.tiles.get(i).plus(this->moving.pos);
+    
+            u32 index = board_index(p.x, p.y);
+    
+            this->cells.set(index, Cell {
+                occupied: 1,
+                col: this->moving.col
+            });
+        }
+    }
+
+    u8 is_line_full(i32 y)
+    {
+        for (i32 x = 0; x < @GRID_WIDTH; x++) {
+            u32 index = board_index(x, y);
+    
+            if (!this->cells.get(index).occupied) {
+                return 0;
+            }
+        }
+    
+        return 1;
+    }
+
+    void clear_line(i32 y)
+    {
+        for (i32 row = y; row > 0; row--) {
+            for (i32 x = 0; x < @GRID_WIDTH; x++) {
+                u32 dst = board_index(x, row);
+                u32 src = board_index(x, row - 1);
+    
+                this->cells.set(dst, this->cells.get(src));
+            }
+        }
+    
+        for (i32 x = 0; x < @GRID_WIDTH; x++) {
+            u32 index = board_index(x, 0);
+    
+            this->cells.set(index, Cell {
+                occupied: 0,
+                col: @BLACK
+            });
+        }
+    }
+
+    void clear_lines()
+    {
+        i32 y = @GRID_HEIGHT - 1;
+    
+        while (y >= 0) {
+            if (this->is_line_full(y)) {
+                this->clear_line(y);
+            } else {
+                y--;
+            }
+        }
+    }
+
+    void init()
+    {
+	this->moving = tetromino.random();
+    }
+
+    void update()
+    {
+	if (this->game_over) return;
+
+	if (is_key_down(@KEY_UP) || was_key_pressed(@KEY_UP)) {
+	    this->moving.rotate_right();
+	    if (!this->valid_position()) this->moving.rotate_left();
+
+	} else if (is_key_down(@KEY_DOWN) || was_key_pressed(@KEY_DOWN)) {
+	    this->moving.rotate_left();
+	    if (!this->valid_position()) this->moving.rotate_right();
+
+	} else if (is_key_down(@KEY_RIGHT) || was_key_pressed(@KEY_RIGHT)) {
+	    this->moving.pos.add(Position { x: 1, y:0 });
+	    if (!this->valid_position()) this->moving.pos.add(Position { x:-1, y:0 });
+
+	} else if (is_key_down(@KEY_LEFT) || was_key_pressed(@KEY_LEFT)) {
+	    this->moving.pos.add(Position { x: -1, y:0 });
+	    if (!this->valid_position()) this->moving.pos.add(Position { x:1, y:0 });
+
+	}
+
+	
+
+
+	this->moving.pos.add(Position { x: 0, y: 1 });
+	
+	if (!this->valid_position()) {
+	    this->moving.pos.add(Position { x: 0, y: -1 });
+	
+	    this->lock_moving();
+	    this->clear_lines();
+	
+	    if (this->cells.get(board_index(4, 1)).occupied) {
+		this->game_over = 1;
+	    } else {
+		this->moving = tetromino.random();
+	    }
+	}
+
+    }
+
+    void draw()
+    {
+        this->w.clear(@BLACK);
+
+        for (i32 y = 0; y < @GRID_HEIGHT; y = y + 1) {
+            for (i32 x = 0; x < @GRID_WIDTH; x = x + 1) {
+                this->color_tile(Position { x:x+5, y:y }, @TILE_BACK);
+            }
+        }
+
+        for (i32 y = 0; y < @GRID_HEIGHT; y++) {
+            for (i32 x = 0; x < @GRID_WIDTH; x++) {
+                u32 index = board_index(x, y);
+                Cell cell = this->cells.get(index);
+        
+                if (cell.occupied) {
+                    this->color_tile(
+                        Position { x: x + 5, y: y },
+                        cell.col
+                    );
+                }
+            }
+        }
+
+	this->draw_tetromino(&this->moving);
+    
+
+	this->w.present();
+    }
+
+    void draw_tetromino(ptr<tetromino> tetro)
+    {
+	for (u32 tile = 0; tile < tetro->tiles.length; tile++) {
+	    Position tile_pos = tetro->pos
+				    .plus(tetro->tiles.get(tile))
+				    .plus(Position { x:5, y:0 });
+	    this->color_tile(tile_pos, tetro->col);
+	}
+    }
+
+    void color_tile(Position pos, Color col)
+    {
+	this->w.fill_rect(
+	    pos.x * 20, pos.y * 20,
+	    @CELL_SIZE, @CELL_SIZE,
+	    col
+	);
+    }
+}
+
+
